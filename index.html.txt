@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Camina Seguro</title>
+
+<style>
+    body {
+        font-family: sans-serif;
+        background: #111;
+        color: #fff;
+        text-align: center;
+        padding: 30px;
+    }
+    h1 {
+        font-size: 2rem;
+        letter-spacing: 1px;
+        margin-bottom: 20px;
+    }
+    #status {
+        margin-top: 40px;
+        font-size: 1.3rem;
+        background: #222;
+        padding: 20px;
+        border-radius: 12px;
+    }
+    .alerta {
+        color: #ff4444;
+        font-weight: bold;
+        font-size: 1.4rem;
+    }
+    button {
+        margin-top: 30px;
+        padding: 12px 25px;
+        background: #6a00ff;
+        border: none;
+        border-radius: 10px;
+        color: #fff;
+        font-size: 1.1rem;
+    }
+</style>
+
+</head>
+<body>
+
+<h1>Camina Seguro 🚶📱</h1>
+<p>Activa los sensores para detectar peligro mientras caminas chateando.</p>
+
+<button id="btn">Activar Sensores</button>
+
+<div id="status">Sensores inactivos…</div>
+
+<script>
+let caminando = false;
+
+function vibrar(ms = 300) {
+    if (navigator.vibrate) navigator.vibrate(ms);
+}
+
+document.getElementById("btn").addEventListener("click", async () => {
+    // Permiso en iPhone
+    if (typeof DeviceMotionEvent.requestPermission === "function") {
+        let permiso = await DeviceMotionEvent.requestPermission();
+        if (permiso !== "granted") {
+            alert("No se otorgó permiso para usar los sensores.");
+            return;
+        }
+    }
+
+    document.getElementById("status").innerHTML = "Sensores activados. Camina con cuidado.";
+
+    window.addEventListener("devicemotion", (e) => {
+        let acc = e.accelerationIncludingGravity;
+
+        // Intensidad del movimiento (pasos)
+        let fuerza = Math.abs(acc.x) + Math.abs(acc.y) + Math.abs(acc.z);
+
+        // Consideramos que está caminando si la fuerza es moderada
+        caminando = fuerza > 12;
+
+        verificarEstado();
+    });
+
+    window.addEventListener("deviceorientation", (e) => {
+        // Si el teléfono está inclinado hacia abajo, como cuando miras la pantalla
+        let inclinado = e.beta > 40;
+
+        if (caminando && inclinado) {
+            alerta();
+        }
+    });
+});
+
+function alerta() {
+    document.getElementById("status").innerHTML =
+        "<span class='alerta'>⚠️ ¡Atención! Mira hacia adelante.</span>";
+    vibrar(500);
+}
+
+function verificarEstado() {
+    if (!caminando) {
+        document.getElementById("status").innerHTML = "Estás quieto o caminando suavemente…";
+    }
+}
+</script>
+
+</body>
+</html>
